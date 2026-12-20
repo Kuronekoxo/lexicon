@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-ui="minimal" data-corners="round">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lexicon — Personal Dictionary & Quiz</title>
+  <meta name="theme-color" content="#09090b" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-hover: #f4f4f5;
+      --surface-subtle: #f4f4f5;
+      --border: #e4e4e7;
+      --text: #09090b;
+      --muted: #71717a;
+      --accent: #09090b;
+      --accent-fg: #fafafa;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --radius: 18px;
+      --btn-radius: 999px;
+      --input-radius: 14px;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+      --glass-blur: none;
+      --inner-highlight: none;
+      --blob-opacity: 0;
+      --ease-smooth: cubic-bezier(0.12, 1, 0.25, 1);
+      --theme-dur: 1.45s;
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --surface: #121215;
+      --surface-hover: #1c1c21;
+      --surface-subtle: #18181b;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #fafafa;
+      --accent-fg: #09090b;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Semi-Box corner style */
+    html[data-corners="box"] {
+      --radius: 10px;
+      --btn-radius: 8px;
+      --input-radius: 8px;
+    }
+
+    /* Liquid Glass UI */
+    html[data-ui="liquid"] {
+      --surface: rgba(255, 255, 255, 0.44);
+      --surface-hover: rgba(255, 255, 255, 0.68);
+      --surface-subtle: rgba(255, 255, 255, 0.30);
+      --border: rgba(255, 255, 255, 0.72);
+      --glass-blur: blur(24px) saturate(185%);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+      --blob-opacity: 0.9;
+    }
+    html.dark[data-ui="liquid"] {
+      --bg: #05050a;
+      --surface: rgba(28, 28, 36, 0.46);
+      --surface-hover: rgba(44, 44, 56, 0.66);
+      --surface-subtle: rgba(22, 22, 28, 0.32);
+      --border: rgba(255, 255, 255, 0.2);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      --blob-opacity: 0.8;
+    }
+    html.dark[data-ui="liquid"] {
+      --bg: #050507;
+      --surface: rgba(24, 24, 28, 0.56);
+      --surface-hover: rgba(38, 38, 44, 0.72);
+      --surface-subtle: rgba(24, 24, 28, 0.4);
+      --border: rgba(255, 255, 255, 0.14);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      --blob-opacity: 0.5;
+    }
+
+    /* Color Theme Palettes */
+    html[data-palette="ocean"] { --accent: #0284c7; --accent-fg: #f0f9ff; }
+    html.dark[data-palette="ocean"] { --bg: #060b14; --surface: #0c1424; --surface-subtle: #0f192d; --border: #1e2d4a; --accent: #38bdf8; --accent-fg: #082f49; }
+    html[data-palette="ocean"] .blob-1 { background: rgba(14, 165, 233, 0.45); }
+    html[data-palette="ocean"] .blob-2 { background: rgba(37, 99, 235, 0.38); }
+
+    html[data-palette="forest"] { --accent: #059669; --accent-fg: #ecfdf5; }
+    html.dark[data-palette="forest"] { --bg: #06110d; --surface: #0b1b15; --surface-subtle: #0f241c; --border: #1a382c; --accent: #34d399; --accent-fg: #022c22; }
+    html[data-palette="forest"] .blob-1 { background: rgba(16, 185, 129, 0.4); }
+    html[data-palette="forest"] .blob-2 { background: rgba(20, 184, 166, 0.34); }
+
+    html[data-palette="sunset"] { --accent: #e11d48; --accent-fg: #fff1f2; }
+    html.dark[data-palette="sunset"] { --bg: #12080a; --surface: #1c0f13; --surface-subtle: #241318; --border: #3d2129; --accent: #fb7185; --accent-fg: #4c0519; }
+    html[data-palette="sunset"] .blob-1 { background: rgba(244, 63, 94, 0.38); }
+    html[data-palette="sunset"] .blob-2 { background: rgba(245, 158, 11, 0.32); }
+
+    html[data-palette="violet"] { --accent: #7c3aed; --accent-fg: #f5f3ff; }
+    html.dark[data-palette="violet"] { --bg: #0b0714; --surface: #130d21; --surface-subtle: #1a122c; --border: #2e214a; --accent: #a78bfa; --accent-fg: #2e1065; }
+    html[data-palette="violet"] .blob-1 { background: rgba(139, 92, 246, 0.42); }
+    html[data-palette="violet"] .blob-2 { background: rgba(217, 70, 239, 0.32); }
+
+    html[data-palette="amber"] { --accent: #d97706; --accent-fg: #fffbeb; }
+    html.dark[data-palette="amber"] { --bg: #120d05; --surface: #1c1509; --surface-subtle: #241b0c; --border: #3d2e14; --accent: #fbbf24; --accent-fg: #451a03; }
+    html[data-palette="amber"] .blob-1 { background: rgba(245, 158, 11, 0.42); }
+    html[data-palette="amber"] .blob-2 { background: rgba(234, 88, 12, 0.34); }
+
+    html[data-palette="rose"] { --accent: #db2777; --accent-fg: #fdf2f8; }
+    html.dark[data-palette="rose"] { --bg: #12070d; --surface: #1c0c15; --surface-subtle: #24101b; --border: #3d1c2e; --accent: #f472b6; --accent-fg: #500724; }
+    html[data-palette="rose"] .blob-1 { background: rgba(236, 72, 153, 0.4); }
+    html[data-palette="rose"] .blob-2 { background: rgba(168, 85, 247, 0.32); }
+
+    html[data-palette="cyan"] { --accent: #0891b2; --accent-fg: #ecfeff; }
+    html.dark[data-palette="cyan"] { --bg: #051014; --surface: #0a1a20; --surface-subtle: #0e222a; --border: #193b47; --accent: #22d3ee; --accent-fg: #083344; }
+    html[data-palette="cyan"] .blob-1 { background: rgba(6, 182, 212, 0.42); }
+    html[data-palette="cyan"] .blob-2 { background: rgba(59, 130, 246, 0.32); }
+
+    html[data-palette="indigo"] { --accent: #4f46e5; --accent-fg: #eef2ff; }
+    html.dark[data-palette="indigo"] { --bg: #080914; --surface: #101224; --surface-subtle: #151830; --border: #252a52; --accent: #818cf8; --accent-fg: #1e1b4b; }
+    html[data-palette="indigo"] .blob-1 { background: rgba(99, 102, 241, 0.42); }
+    html[data-palette="indigo"] .blob-2 { background: rgba(56, 189, 248, 0.32); }
+
+    html[data-palette="sage"] { --accent: #4d7c0f; --accent-fg: #f7fee7; }
+    html.dark[data-palette="sage"] { --bg: #090e06; --surface: #111a0c; --surface-subtle: #162210; --border: #283b1d; --accent: #a3e635; --accent-fg: #1a2e05; }
+    html[data-palette="sage"] .blob-1 { background: rgba(132, 204, 22, 0.36); }
+    html[data-palette="sage"] .blob-2 { background: rgba(16, 185, 129, 0.3); }
+
+    html[data-palette="teal"] { --accent: #0d9488; --accent-fg: #f0fdfa; }
+    html.dark[data-palette="teal"] { --bg: #051110; --surface: #0a1d1b; --surface-subtle: #0e2624; --border: #1a3f3b; --accent: #2dd4bf; --accent-fg: #042f2e; }
+    html[data-palette="teal"] .blob-1 { background: rgba(20, 184, 166, 0.42); }
+    html[data-palette="teal"] .blob-2 { background: rgba(6, 182, 212, 0.32); }
+
+    html[data-palette="coral"] { --accent: #ea580c; --accent-fg: #fff7ed; }
+    html.dark[data-palette="coral"] { --bg: #130905; --surface: #1e100a; --surface-subtle: #28150d; --border: #422417; --accent: #fb923c; --accent-fg: #431407; }
+    html[data-palette="coral"] .blob-1 { background: rgba(249, 115, 22, 0.4); }
+    html[data-palette="coral"] .blob-2 { background: rgba(244, 63, 94, 0.32); }
+
+    html[data-palette="lavender"] { --accent: #9333ea; --accent-fg: #faf5ff; }
+    html.dark[data-palette="lavender"] { --bg: #0e0714; --surface: #180d22; --surface-subtle: #21122e; --border: #381f4f; --accent: #c084fc; --accent-fg: #3b0764; }
+    html[data-palette="lavender"] .blob-1 { background: rgba(168, 85, 247, 0.42); }
+    html[data-palette="lavender"] .blob-2 { background: rgba(236, 72, 153, 0.32); }
+
+    html[data-palette="slate"] { --accent: #475569; --accent-fg: #f8fafc; }
+    html.dark[data-palette="slate"] { --bg: #080b10; --surface: #101620; --surface-subtle: #161e2b; --border: #263347; --accent: #94a3b8; --accent-fg: #0f172a; }
+    html[data-palette="slate"] .blob-1 { background: rgba(100, 116, 139, 0.4); }
+    html[data-palette="slate"] .blob-2 { background: rgba(56, 189, 248, 0.25); }
+
+    /* Palette Swatches */
+    .palette-swatches { display: inline-flex; flex-wrap: wrap; gap: 7px; align-items: center; max-width: 220px; justify-content: flex-end; }
+    .swatch {
+      width: 24px; height: 24px; padding: 0; border-radius: 50%;
+      border: 2px solid var(--border); cursor: pointer;
+      transition: transform 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); transform: scale(1.08); }
+    .swatch[data-palette="mono"] { background: linear-gradient(135deg, #09090b 50%, #e4e4e7 50%); }
+    .swatch[data-palette="ocean"] { background: #0ea5e9; }
+    .swatch[data-palette="forest"] { background: #10b981; }
+    .swatch[data-palette="sunset"] { background: #f43f5e; }
+    .swatch[data-palette="violet"] { background: #8b5cf6; }
+    .swatch[data-palette="amber"] { background: #f59e0b; }
+    .swatch[data-palette="rose"] { background: #ec4899; }
+    .swatch[data-palette="cyan"] { background: #06b6d4; }
+    .swatch[data-palette="indigo"] { background: #6366f1; }
+    .swatch[data-palette="sage"] { background: #84cc16; }
+    .swatch[data-palette="teal"] { background: #14b8a6; }
+    .swatch[data-palette="coral"] { background: #f97316; }
+    .swatch[data-palette="lavender"] { background: #a855f7; }
+    .swatch[data-palette="slate"] { background: #64748b; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 64px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background var(--theme-dur) var(--ease-smooth), color var(--theme-dur) var(--ease-smooth);
+    }
+
+    /* Ambient blobs for Liquid Glass mode */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: var(--blob-opacity);
+      transition: opacity 0.6s var(--ease-smooth);
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      animation: floatBlob 22s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 44vw;
+      height: 44vw;
+      min-width: 300px;
+      min-height: 300px;
+      top: -12%;
+      left: -10%;
+      background: rgba(99, 102, 241, 0.48);
+    }
+    .blob-2 {
+      width: 40vw;
+      height: 40vw;
+      min-width: 280px;
+      min-height: 280px;
+      bottom: -14%;
+      right: -8%;
+      background: rgba(14, 165, 233, 0.42);
+      animation-delay: -7s;
+    }
+    .blob-3 {
+      width: 32vw;
+      height: 32vw;
+      min-width: 220px;
+      min-height: 220px;
+      top: 38%;
+      left: 36%;
+      background: rgba(168, 85, 247, 0.34);
+      animation-delay: -14s;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(5vw, 4vh, 0) scale(1.08); }
+      100% { transform: translate3d(-4vw, 6vh, 0) scale(0.95); }
+    }
+    /* Synchronized surface transitions during theme change (lightweight, no wildcard repaints) */
+    html.theme-transitioning body,
+    html.theme-transitioning header,
+    html.theme-transitioning .glass-panel,
+    html.theme-transitioning button,
+    html.theme-transitioning input,
+    html.theme-transitioning textarea,
+    html.theme-transitioning select {
+      transition:
+        background-color var(--theme-dur) var(--ease-smooth),
+        color var(--theme-dur) var(--ease-smooth),
+        border-color var(--theme-dur) var(--ease-smooth) !important;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .tab-panel-anim {
+      animation: fadeSlideUp 1.05s var(--ease-smooth) both;
+      will-change: transform, opacity;
+    }
+
+    /* Smooth View Transition for Dark/Light Mode toggle */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 2; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .tab-panel-anim {
+      animation: fadeSlideUp 0.9s var(--ease-smooth) both;
+      will-change: transform, opacity;
+    }
+
+    /* Smooth staggered entrance on initial page load */
+    header {
+      animation: fadeSlideUp 0.65s var(--ease-smooth) both;
+    }
+    .stats {
+      animation: fadeSlideUp 0.75s 0.06s var(--ease-smooth) both;
+    }
+    .tabs {
+      animation: fadeSlideUp 0.8s 0.12s var(--ease-smooth) both;
+    }
+    main > section.tab-panel-anim {
+      animation: fadeSlideUp 0.9s 0.16s var(--ease-smooth) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      margin-bottom: 24px;
+      transition: background var(--theme-dur) var(--ease-smooth), border-color var(--theme-dur) var(--ease-smooth);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .brand span { font-size: 0.72rem; color: var(--muted); font-family: monospace; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--btn-radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--inner-highlight);
+      transition:
+        transform 0.34s var(--ease-smooth),
+        background var(--theme-dur) var(--ease-smooth),
+        color var(--theme-dur) var(--ease-smooth),
+        border-color var(--theme-dur) var(--ease-smooth),
+        opacity 0.32s var(--ease-smooth),
+        border-radius 0.48s var(--ease-smooth),
+        box-shadow 0.4s var(--ease-smooth);
+    }
+    button:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    button:active { transform: translateY(0) scale(0.97); }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { opacity: 0.92; background: var(--accent); }
+    button.danger { color: var(--bad); }
+    button.icon-btn { padding: 8px 11px; }
+
+    /* Header Sync Pill */
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: var(--btn-radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-radius 0.3s var(--ease-smooth), background var(--theme-dur) var(--ease-smooth);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .sync-dot.synced { background: var(--ok); }
+    .sync-dot.syncing { background: #eab308; }
+    .sync-dot.error { background: var(--bad); }
+
+    /* Glass Surface Helper */
+    .glass-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow), var(--inner-highlight);
+      transition:
+        background var(--theme-dur) var(--ease-smooth),
+        border-color var(--theme-dur) var(--ease-smooth),
+        border-radius 0.35s var(--ease-smooth),
+        box-shadow var(--theme-dur) var(--ease-smooth),
+        transform 0.24s var(--ease-smooth);
+    }
+
+    /* Stats Strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { padding: 14px 16px; }
+    .stat-box .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat-box .val { font-size: 1.4rem; font-weight: 700; margin-top: 2px; font-family: monospace; }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 20px;
+      border-radius: var(--btn-radius);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      backdrop-filter: var(--glass-blur);
+      transition: border-radius 0.3s var(--ease-smooth);
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      padding: 7px 18px;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+
+    /* Forms & Inputs */
+    .card { padding: 20px; margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--input-radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s var(--ease-smooth), border-radius 0.3s var(--ease-smooth), background var(--theme-dur) var(--ease-smooth);
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px;
+      cursor: pointer;
+    }
+    html.dark select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    .row input[type="text"] { flex: 1; min-width: 180px; }
+    textarea { resize: vertical; min-height: 74px; margin-bottom: 10px; }
+
+    /* Toolbar */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .toolbar input[type="text"] { flex: 1; min-width: 180px; }
+    .toolbar select { width: auto; min-width: 130px; }
+
+    /* Word List */
+    .word-item {
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      animation: fadeSlideUp 0.95s var(--ease-smooth) both;
+    }
+    .word-item:hover { transform: translateY(-2px); }
+    .word-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .word-title { font-size: 1.08rem; font-weight: 700; }
+    .word-pos { font-size: 0.78rem; color: var(--muted); font-style: italic; margin-left: 6px; }
+    .word-def { font-size: 0.93rem; color: var(--text); margin-bottom: 4px; }
+    .word-ex { font-size: 0.84rem; color: var(--muted); font-style: italic; }
+    .badge {
+      font-size: 0.68rem;
+      font-family: monospace;
+      padding: 2px 8px;
+      border-radius: var(--btn-radius);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .badge.mastered { border-color: var(--ok); color: var(--ok); }
+
+    /* Quiz */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      border-radius: var(--input-radius);
+      justify-content: flex-start;
+    }
+    .quiz-option.correct { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+    .quiz-option.wrong { border-color: var(--bad); color: var(--bad); }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+      transition: opacity 0.85s var(--ease-smooth);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      transform: translate3d(0, 16px, 0) scale(0.97);
+      will-change: transform, opacity;
+      transition: transform 0.95s var(--ease-smooth), opacity 0.85s var(--ease-smooth), border-radius 0.75s var(--ease-smooth), background 0.9s var(--ease-smooth), border-color 0.9s var(--ease-smooth);
+    }
+    .modal-backdrop.open .modal-dialog { transform: translate3d(0, 0, 0) scale(1); }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      padding-bottom: 4px;
+    }
+    .modal-head h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; }
+    .setting-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface-subtle);
+      transition: border-radius 0.55s var(--ease-smooth), background 0.6s var(--ease-smooth), border-color 0.6s var(--ease-smooth);
+    }
+    .setting-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+    .setting-row + .setting-row { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 12px; }
+    .setting-label { font-size: 0.88rem; font-weight: 500; }
+    .setting-desc { font-size: 0.76rem; color: var(--muted); }
+
+    /* Segmented Pill Control */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--btn-radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      gap: 2px;
+      transition: border-radius 0.3s var(--ease-smooth);
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      transform: none;
+    }
+    .segmented button.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--border); border-radius: 999px;
+      transition: background 0.25s var(--ease-smooth);
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background: var(--surface);
+      border-radius: 50%; transition: transform 0.25s var(--ease-smooth);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(18px); background: var(--accent-fg); }
+
+    .msg { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .hidden { display: none !important; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 9px 18px;
+      border-radius: var(--btn-radius);
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+      z-index: 60;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Lexicon</h1>
+      </div>
+      <div class="actions">
+        <button class="sync-badge" id="headerSyncBtn" title="Cloud Sync Settings">
+          <span class="sync-dot" id="headerSyncDot"></span>
+          <span id="headerSyncText">Local</span>
+        </button>
+        <button class="icon-btn" id="quickThemeBtn" title="Toggle Dark / Light Mode" aria-label="Toggle Theme">◐</button>
+        <button id="openSettingsBtn">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stats Strip -->
+    <div class="stats">
+      <div class="stat-box glass-panel">
+        <div class="label">Saved Words</div>
+        <div class="val" id="statCount">0</div>
+      </div>
+      <div class="stat-box glass-panel">
+        <div class="label">Mastered</div>
+        <div class="val" id="statMastered">0</div>
+      </div>
+      <div class="stat-box glass-panel">
+        <div class="label">Quiz Score</div>
+        <div class="val" id="statScore">0/0</div>
+      </div>
+      <div class="stat-box glass-panel">
+        <div class="label">Streak</div>
+        <div class="val" id="statStreak">0</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="dict" role="tab">Dictionary</button>
+      <button class="tab" data-tab="quiz" role="tab">MCQ Quiz</button>
+    </div>
+
+    <!-- Dictionary Tab -->
+    <section id="tab-dict" class="tab-panel-anim">
+      <div class="card glass-panel">
+        <div class="row">
+          <input type="text" id="wordInput" placeholder="Enter a word (e.g., ephemeral)..." />
+          <button id="listenInputBtn" type="button" title="Hear pronunciation">Listen</button>
+          <button id="lookupBtn" type="button">Auto Lookup</button>
+        </div>
+        <div class="row">
+          <input type="text" id="posInput" placeholder="Part of speech (optional, e.g., adjective)" />
+        </div>
+        <textarea id="defInput" placeholder="Definition (auto-filled or type your own)..."></textarea>
+        <input type="text" id="exInput" placeholder="Example sentence (optional)" style="margin-bottom: 12px;" />
+        <div class="row" style="margin-bottom: 0;">
+          <button class="primary" id="saveBtn">Save Word</button>
+          <button id="starterBtn">Load 5 Starter Words</button>
+        </div>
+        <div class="msg" id="statusMsg"></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search your saved words..." />
+        <select id="filterSelect" aria-label="Filter words">
+          <option value="all">All Words</option>
+          <option value="learning">Learning</option>
+          <option value="mastered">Mastered</option>
+        </select>
+      </div>
+
+      <div id="wordList"></div>
+    </section>
+
+    <!-- Quiz Tab -->
+    <section id="tab-quiz" class="hidden">
+      <div class="row" style="margin-bottom: 12px;">
+        <button class="primary" id="modeW2D">Word &rarr; Definition</button>
+        <button id="modeD2W">Definition &rarr; Word</button>
+      </div>
+      <div class="card glass-panel" id="quizContainer">
+        <p class="muted">Save at least 4 words in your dictionary to start a strict custom-word MCQ quiz.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close Settings">✕</button>
+      </div>
+
+      <!-- Appearance -->
+      <div class="setting-group">
+        <div class="setting-group-title">Appearance</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Theme</div>
+            <div class="setting-desc">Switch with smooth reveal transition</div>
+          </div>
+          <div class="segmented">
+            <button id="themeDarkBtn">Dark</button>
+            <button id="themeLightBtn">Light</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">UI Style</div>
+            <div class="setting-desc">Minimal monochrome or frosted glass</div>
+          </div>
+          <div class="segmented">
+            <button id="uiMinimalBtn">Minimal</button>
+            <button id="uiLiquidBtn">Liquid</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Corner Style</div>
+            <div class="setting-desc">Rounded pills or semi-box edges</div>
+          </div>
+          <div class="segmented">
+            <button id="cornerRoundBtn">Round</button>
+            <button id="cornerBoxBtn">Semi-Box</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Color Theme</div>
+            <div class="setting-desc">Accent palette for buttons & surface tint</div>
+          </div>
+          <div class="palette-swatches" id="paletteSwatches" role="radiogroup" aria-label="Color Theme">
+            <button type="button" class="swatch" data-palette="mono" title="Mono"></button>
+            <button type="button" class="swatch" data-palette="ocean" title="Ocean"></button>
+            <button type="button" class="swatch" data-palette="forest" title="Forest"></button>
+            <button type="button" class="swatch" data-palette="sunset" title="Sunset"></button>
+            <button type="button" class="swatch" data-palette="violet" title="Violet"></button>
+            <button type="button" class="swatch" data-palette="amber" title="Amber"></button>
+            <button type="button" class="swatch" data-palette="rose" title="Rose"></button>
+            <button type="button" class="swatch" data-palette="cyan" title="Cyan"></button>
+            <button type="button" class="swatch" data-palette="indigo" title="Indigo"></button>
+            <button type="button" class="swatch" data-palette="sage" title="Sage"></button>
+            <button type="button" class="swatch" data-palette="teal" title="Teal"></button>
+            <button type="button" class="swatch" data-palette="coral" title="Coral"></button>
+            <button type="button" class="swatch" data-palette="lavender" title="Lavender"></button>
+            <button type="button" class="swatch" data-palette="slate" title="Slate"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cloud Sync -->
+      <div class="setting-group">
+        <div class="setting-group-title">Cloud Sync (Free · No Login)</div>
+        <p class="setting-desc" style="margin-bottom: 10px;">
+          Share your saved words across Android, iOS, and Windows using the free JsonStorage API. Create a Sync ID once, then paste it on your other devices.
+        </p>
+        <div class="row" style="margin-bottom: 10px;">
+          <input type="text" id="syncIdInput" placeholder="Paste Sync URL / ID here..." />
+          <button id="copySyncBtn" title="Copy Sync URL">Copy</button>
+        </div>
+        <div class="actions" style="margin-bottom: 10px;">
+          <button id="createSyncBtn">Create ID</button>
+          <button class="primary" id="pushSyncBtn">Push</button>
+          <button id="pullSyncBtn">Pull</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Auto-Sync on Save / Delete</div>
+            <div class="setting-desc">Automatically push changes to cloud</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoSyncToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="msg" id="syncStatus"></div>
+      </div>
+
+      <!-- Pronunciation & Quiz -->
+      <div class="setting-group">
+        <div class="setting-group-title">Pronunciation & Quiz</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Audio Check</div>
+            <div class="setting-desc">Test browser speech synthesis</div>
+          </div>
+          <button id="testAudioBtn">Test Audio</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Default Quiz Mode</div>
+            <div class="setting-desc">Keyboard: 1–4 to answer, Enter for next</div>
+          </div>
+          <select id="defaultQuizMode" style="width: auto;">
+            <option value="w2d">Word → Definition</option>
+            <option value="d2w">Definition → Word</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Backup & Data -->
+      <div class="setting-group" style="margin-bottom: 0;">
+        <div class="setting-group-title">Backup & Data</div>
+        <div class="actions" style="margin-bottom: 10px;">
+          <button id="exportBtn">Export JSON</button>
+          <button id="importBtn">Import JSON</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" />
+          <button id="resetStatsBtn">Reset Stats</button>
+        </div>
+        <div class="actions">
+          <button class="danger" id="clearWordsBtn">Clear All Words</button>
+          <button class="danger hidden" id="confirmClearBtn">Confirm Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'lexicon_words_v3';
+    const STATS_KEY = 'lexicon_stats_v3';
+    const PREFS_KEY = 'lexicon_prefs_v3';
+    const SYNC_URI_KEY = 'lexicon_sync_uri_v3';
+
+    let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let stats = JSON.parse(localStorage.getItem(STATS_KEY) || '{"correct":0,"total":0,"streak":0}');
+    let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"theme":"dark","ui":"minimal","corners":"round","palette":"mono","autoSync":false,"defaultQuizMode":"w2d"}');
+    let syncUri = localStorage.getItem(SYNC_URI_KEY) || '';
+    let lastSyncText = '';
+    let lastAudioUrl = '';
+    let quizMode = prefs.defaultQuizMode || 'w2d';
+    let currentQuestion = null;
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(text) {
+      const t = $('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function applyPrefs() {
+      const root = document.documentElement;
+      root.classList.toggle('dark', prefs.theme === 'dark');
+      root.dataset.ui = prefs.ui || 'minimal';
+      root.dataset.corners = prefs.corners || 'round';
+      root.dataset.palette = prefs.palette || 'mono';
+      $('themeDarkBtn').classList.toggle('active', prefs.theme === 'dark');
+      $('themeLightBtn').classList.toggle('active', prefs.theme === 'light');
+      $('uiMinimalBtn').classList.toggle('active', prefs.ui !== 'liquid');
+      $('uiLiquidBtn').classList.toggle('active', prefs.ui === 'liquid');
+      $('cornerRoundBtn').classList.toggle('active', prefs.corners !== 'box');
+      $('cornerBoxBtn').classList.toggle('active', prefs.corners === 'box');
+      document.querySelectorAll('#paletteSwatches .swatch').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.palette === (prefs.palette || 'mono'));
+      });
+      $('autoSyncToggle').checked = !!prefs.autoSync;
+      $('defaultQuizMode').value = prefs.defaultQuizMode || 'w2d';
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function setHeaderSync(state, label) {
+      const dot = $('headerSyncDot');
+      dot.className = 'sync-dot' + (state ? ' ' + state : '');
+      $('headerSyncText').textContent = label;
+    }
+
+    // Smooth circular reveal transition for Dark / Light mode
+    function setThemeWithAnimation(nextTheme, originEl) {
+      if (prefs.theme === nextTheme) return;
+      const updateDOM = () => {
+        prefs.theme = nextTheme;
+        applyPrefs();
+      };
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced || !document.startViewTransition) {
+        const root = document.documentElement;
+        root.classList.add('theme-transitioning');
+        updateDOM();
+        clearTimeout(setThemeWithAnimation._t);
+        setThemeWithAnimation._t = setTimeout(() => root.classList.remove('theme-transitioning'), 1550);
+        return;
+      }
+      const rect = originEl ? originEl.getBoundingClientRect() : null;
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : 0;
+      const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const transition = document.startViewTransition(updateDOM);
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 1650,
+            easing: 'cubic-bezier(0.12, 1, 0.25, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      });
+    }
+
+    // Smoothly animate UI style, corner style, and color palette switches
+    function applyPrefsSmooth(updater) {
+      const root = document.documentElement;
+      root.classList.add('theme-transitioning');
+      updater();
+      applyPrefs();
+      clearTimeout(applyPrefsSmooth._t);
+      applyPrefsSmooth._t = setTimeout(() => root.classList.remove('theme-transitioning'), 1550);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      updateStats();
+    }
+
+    function updateStats() {
+      $('statCount').textContent = words.length;
+      $('statMastered').textContent = words.filter(w => (w.hits || 0) >= 3).length;
+      $('statScore').textContent = `${stats.correct}/${stats.total}`;
+      $('statStreak').textContent = stats.streak;
+    }
+
+    function speakWord(text, audioUrl) {
+      if (!text) return showToast('Enter a word to listen.');
+      if (audioUrl) {
+        const audio = new Audio(audioUrl);
+        audio.play().catch(() => fallbackSpeak(text));
+        return;
+      }
+      fallbackSpeak(text);
+    }
+
+    function fallbackSpeak(text) {
+      if (!('speechSynthesis' in window)) {
+        return showToast('Speech playback is not supported in this browser.');
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderWords() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const filter = $('filterSelect').value;
+      const filtered = words.filter(w => {
+        const matchesText = w.word.toLowerCase().includes(q) || w.definition.toLowerCase().includes(q);
+        const isMastered = (w.hits || 0) >= 3;
+        if (filter === 'mastered') return matchesText && isMastered;
+        if (filter === 'learning') return matchesText && !isMastered;
+        return matchesText;
+      });
+      const list = $('wordList');
+      if (!filtered.length) {
+        list.innerHTML = `<p class="muted" style="text-align:center;padding:28px 0;">${words.length ? 'No matching words found.' : 'Your dictionary is empty. Add a word above or load starter words.'}</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(w => {
+        const mastered = (w.hits || 0) >= 3;
+        const safeWord = w.word.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeAudio = (w.audioUrl || '').replace(/'/g, "\\'");
+        return `
+          <div class="word-item glass-panel">
+            <div class="word-head">
+              <div>
+                <span class="word-title">${escapeHtml(w.word)}</span>
+                ${w.pos ? `<span class="word-pos">${escapeHtml(w.pos)}</span>` : ''}
+                ${mastered ? '<span class="badge mastered">Mastered</span>' : ''}
+              </div>
+              <div class="actions">
+                <button onclick="speakWord('${safeWord}', '${safeAudio}')">Listen</button>
+                <button class="danger" onclick="deleteWord('${w.id}')">Delete</button>
+              </div>
+            </div>
+            <div class="word-def">${escapeHtml(w.definition)}</div>
+            ${w.example ? `<div class="word-ex">"${escapeHtml(w.example)}"</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setStatus(text) { $('statusMsg').textContent = text; }
+    function setSyncStatus(text) { $('syncStatus').textContent = text; }
+
+    function deleteWord(id) {
+      words = words.filter(w => w.id !== id);
+      saveData();
+      renderWords();
+      maybeAutoSync();
+    }
+
+    async function lookupWord() {
+      const word = $('wordInput').value.trim();
+      if (!word) return setStatus('Enter a word first.');
+      setStatus('Looking up...');
+      lastAudioUrl = '';
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) throw new Error('Not found');
+        const data = await res.json();
+        const entry = data[0];
+        const meaning = entry?.meanings?.[0];
+        const def = meaning?.definitions?.[0];
+        const audioObj = (entry?.phonetics || []).find(p => p.audio);
+        lastAudioUrl = audioObj?.audio || '';
+        if (def?.definition) {
+          $('posInput').value = meaning.partOfSpeech || '';
+          $('defInput').value = def.definition;
+          $('exInput').value = def.example || '';
+          setStatus(lastAudioUrl ? 'Definition & audio pronunciation found.' : 'Definition found. Review and click Save Word.');
+        } else {
+          throw new Error('No definition');
+        }
+      } catch {
+        setStatus('Could not auto-fetch. You can type your own definition manually.');
+      }
+    }
+
+    function saveWord() {
+      const word = $('wordInput').value.trim();
+      const definition = $('defInput').value.trim();
+      const pos = $('posInput').value.trim();
+      const example = $('exInput').value.trim();
+      if (!word || !definition) return setStatus('Word and definition are required.');
+      if (words.some(w => w.word.toLowerCase() === word.toLowerCase())) {
+        return setStatus(`"${word}" is already in your dictionary.`);
+      }
+      words.unshift({
+        id: Date.now().toString(),
+        word, pos, definition, example,
+        audioUrl: lastAudioUrl,
+        hits: 0,
+        addedAt: new Date().toISOString()
+      });
+      $('wordInput').value = '';
+      $('posInput').value = '';
+      $('defInput').value = '';
+      $('exInput').value = '';
+      lastAudioUrl = '';
+      saveData();
+      renderWords();
+      setStatus(`Saved "${word}".`);
+      showToast(`Saved "${word}"`);
+      maybeAutoSync();
+    }
+
+    function loadStarters() {
+      const starters = [
+        { word: 'Ephemeral', pos: 'adjective', definition: 'Lasting for a very short time.', example: 'Fashions are ephemeral.' },
+        { word: 'Ubiquitous', pos: 'adjective', definition: 'Present, appearing, or found everywhere.', example: 'Smartphones have become ubiquitous.' },
+        { word: 'Pragmatic', pos: 'adjective', definition: 'Dealing with things sensibly and realistically.', example: 'She took a pragmatic approach to the problem.' },
+        { word: 'Lucid', pos: 'adjective', definition: 'Expressed clearly; easy to understand.', example: 'He gave a lucid account of the event.' },
+        { word: 'Resilient', pos: 'adjective', definition: 'Able to withstand or recover quickly from difficult conditions.', example: 'The team remained resilient under pressure.' }
+      ];
+      let added = 0;
+      starters.forEach(s => {
+        if (!words.some(w => w.word.toLowerCase() === s.word.toLowerCase())) {
+          words.push({ id: (Date.now() + Math.random()).toString(), ...s, audioUrl: '', hits: 0, addedAt: new Date().toISOString() });
+          added++;
+        }
+      });
+      saveData();
+      renderWords();
+      setStatus(added ? `Added ${added} starter words.` : 'Starter words are already saved.');
+      if (added) maybeAutoSync();
+    }
+
+    // Free JsonStorage Cloud Sync
+    function getNormalizedUri() {
+      const raw = $('syncIdInput').value.trim();
+      if (!raw) return '';
+      return raw.startsWith('http') ? raw : `https://api.jsonstorage.net/v1/json/${raw}`;
+    }
+
+    async function createCloudSync() {
+      setSyncStatus('Creating cloud ID...');
+      setHeaderSync('syncing', 'Syncing...');
+      try {
+        const res = await fetch('https://api.jsonstorage.net/v1/json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ words, stats, updatedAt: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('Create failed');
+        const data = await res.json();
+        syncUri = data.uri;
+        localStorage.setItem(SYNC_URI_KEY, syncUri);
+        $('syncIdInput').value = syncUri;
+        lastSyncText = new Date().toLocaleTimeString();
+        setHeaderSync('synced', 'Synced');
+        setSyncStatus('Cloud ID created! Copy this URL to your other devices.');
+        showToast('Cloud Sync ID created');
+      } catch {
+        setHeaderSync('error', 'Error');
+        setSyncStatus('Could not reach cloud storage.');
+      }
+    }
+
+    async function pushToCloud(silent = false) {
+      const uri = getNormalizedUri();
+      if (!uri) return !silent && setSyncStatus('Create an ID or paste your Sync URL first.');
+      setHeaderSync('syncing', 'Syncing...');
+      if (!silent) setSyncStatus('Pushing to cloud...');
+      try {
+        const res = await fetch(uri, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ words, stats, updatedAt: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('Push failed');
+        syncUri = uri;
+        localStorage.setItem(SYNC_URI_KEY, syncUri);
+        lastSyncText = new Date().toLocaleTimeString();
+        setHeaderSync('synced', 'Synced');
+        setSyncStatus(`Synced ${words.length} words at ${lastSyncText}.`);
+        if (!silent) showToast('Pushed to cloud');
+      } catch {
+        setHeaderSync('error', 'Error');
+        setSyncStatus('Failed to push. Check your Sync URL.');
+      }
+    }
+
+    async function pullFromCloud() {
+      const uri = getNormalizedUri();
+      if (!uri) return setSyncStatus('Paste your Sync URL/ID first.');
+      setHeaderSync('syncing', 'Pulling...');
+      setSyncStatus('Pulling from cloud...');
+      try {
+        const res = await fetch(uri);
+        if (!res.ok) throw new Error('Pull failed');
+        const data = await res.json();
+        if (Array.isArray(data.words)) {
+          words = data.words;
+          if (data.stats) stats = data.stats;
+          syncUri = uri;
+          localStorage.setItem(SYNC_URI_KEY, syncUri);
+          saveData();
+          renderWords();
+          lastSyncText = new Date().toLocaleTimeString();
+          setHeaderSync('synced', 'Synced');
+          setSyncStatus(`Loaded ${words.length} words from cloud.`);
+          showToast('Pulled from cloud');
+        } else {
+          setHeaderSync('error', 'Invalid');
+          setSyncStatus('Cloud data format is invalid.');
+        }
+      } catch {
+        setHeaderSync('error', 'Error');
+        setSyncStatus('Failed to pull. Check your Sync URL.');
+      }
+    }
+
+    function maybeAutoSync() {
+      if (prefs.autoSync && syncUri) pushToCloud(true);
+    }
+
+    // Quiz Logic
+    function startQuiz() {
+      const box = $('quizContainer');
+      if (words.length < 4) {
+        box.innerHTML = `<p class="muted">You currently have ${words.length} saved word(s). Add at least 4 words to play the MCQ quiz using only your dictionary.</p>`;
+        return;
+      }
+      const target = words[Math.floor(Math.random() * words.length)];
+      const distractors = words.filter(w => w.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+      currentQuestion = { target, options, answered: false };
+
+      const safeWord = target.word.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeAudio = (target.audioUrl || '').replace(/'/g, "\\'");
+
+      const promptHtml = quizMode === 'w2d'
+        ? `
+          <div class="muted" style="margin-bottom:6px;text-transform:uppercase;font-size:0.74rem;letter-spacing:0.06em;">Choose the correct definition for:</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+            <h2 style="font-size:1.65rem;">${escapeHtml(target.word)}</h2>
+            <button onclick="speakWord('${safeWord}', '${safeAudio}')">Listen</button>
+          </div>`
+        : `
+          <div class="muted" style="margin-bottom:6px;text-transform:uppercase;font-size:0.74rem;letter-spacing:0.06em;">Which word matches this definition?</div>
+          <p style="font-size:1.05rem;margin-bottom:16px;">"${escapeHtml(target.definition)}"</p>`;
+
+      box.innerHTML = `
+        ${promptHtml}
+        <div id="quizOptions">
+          ${options.map((opt, i) => `
+            <button class="quiz-option" data-id="${opt.id}" onclick="answerQuiz('${opt.id}', this)">
+              ${i + 1}. ${escapeHtml(quizMode === 'w2d' ? opt.definition : opt.word)}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizFeedback" class="msg" style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+        <button class="primary hidden" id="nextBtn" style="margin-top:14px;" onclick="startQuiz()">Next Word (Enter)</button>
+      `;
+    }
+
+    function answerQuiz(id, btn) {
+      if (!currentQuestion || currentQuestion.answered) return;
+      currentQuestion.answered = true;
+      stats.total++;
+      const t = currentQuestion.target;
+      const isCorrect = id === t.id;
+      document.querySelectorAll('.quiz-option').forEach(b => {
+        if (b.dataset.id === t.id) b.classList.add('correct');
+        else if (b === btn && !isCorrect) b.classList.add('wrong');
+      });
+      const safeWord = t.word.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeAudio = (t.audioUrl || '').replace(/'/g, "\\'");
+      if (isCorrect) {
+        stats.correct++;
+        stats.streak++;
+        t.hits = (t.hits || 0) + 1;
+        $('quizFeedback').innerHTML = `<span>Correct.</span>` + (quizMode === 'd2w' ? `<button onclick="speakWord('${safeWord}', '${safeAudio}')">Listen to ${escapeHtml(t.word)}</button>` : '');
+      } else {
+        stats.streak = 0;
+        $('quizFeedback').innerHTML = `<span>Incorrect. <strong>${escapeHtml(t.word)}</strong> means: ${escapeHtml(t.definition)}</span><button onclick="speakWord('${safeWord}', '${safeAudio}')">Listen</button>`;
+      }
+      saveData();
+      renderWords();
+      $('nextBtn').classList.remove('hidden');
+    }
+
+    // Modal controls
+    function openSettings() {
+      $('settingsModal').classList.add('open');
+      $('settingsModal').setAttribute('aria-hidden', 'false');
+    }
+    function closeSettings() {
+      $('settingsModal').classList.remove('open');
+      $('settingsModal').setAttribute('aria-hidden', 'true');
+      $('confirmClearBtn').classList.add('hidden');
+    }
+
+    $('openSettingsBtn').addEventListener('click', openSettings);
+    $('headerSyncBtn').addEventListener('click', openSettings);
+    $('closeSettingsBtn').addEventListener('click', closeSettings);
+    $('settingsModal').addEventListener('click', e => {
+      if (e.target === $('settingsModal')) closeSettings();
+    });
+
+    // Theme & Appearance controls
+    $('quickThemeBtn').addEventListener('click', e => {
+      setThemeWithAnimation(prefs.theme === 'dark' ? 'light' : 'dark', e.currentTarget);
+    });
+    $('themeDarkBtn').addEventListener('click', e => setThemeWithAnimation('dark', e.currentTarget));
+    $('themeLightBtn').addEventListener('click', e => setThemeWithAnimation('light', e.currentTarget));
+    $('uiMinimalBtn').addEventListener('click', () => applyPrefsSmooth(() => { prefs.ui = 'minimal'; }));
+    $('uiLiquidBtn').addEventListener('click', () => applyPrefsSmooth(() => { prefs.ui = 'liquid'; }));
+    $('cornerRoundBtn').addEventListener('click', () => applyPrefsSmooth(() => { prefs.corners = 'round'; }));
+    $('cornerBoxBtn').addEventListener('click', () => applyPrefsSmooth(() => { prefs.corners = 'box'; }));
+    document.querySelectorAll('#paletteSwatches .swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyPrefsSmooth(() => { prefs.palette = btn.dataset.palette; });
+        showToast(`Theme: ${btn.title}`);
+      });
+    });
+
+    // Sync controls
+    if (syncUri) {
+      $('syncIdInput').value = syncUri;
+      setHeaderSync('synced', 'Cloud Ready');
+      setSyncStatus('Cloud ID ready.');
+    }
+    $('createSyncBtn').addEventListener('click', createCloudSync);
+    $('pushSyncBtn').addEventListener('click', () => pushToCloud(false));
+    $('pullSyncBtn').addEventListener('click', pullFromCloud);
+    $('autoSyncToggle').addEventListener('change', e => {
+      prefs.autoSync = e.target.checked;
+      applyPrefs();
+      showToast(prefs.autoSync ? 'Auto-Sync enabled' : 'Auto-Sync disabled');
+    });
+    $('copySyncBtn').addEventListener('click', () => {
+      const val = $('syncIdInput').value.trim();
+      if (!val) return showToast('No Sync ID to copy.');
+      const temp = document.createElement('textarea');
+      temp.value = val;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Sync URL copied');
+    });
+
+    // Pronunciation & Quiz settings
+    $('testAudioBtn').addEventListener('click', () => speakWord('Lexicon', ''));
+    $('defaultQuizMode').addEventListener('change', e => {
+      prefs.defaultQuizMode = e.target.value;
+      quizMode = prefs.defaultQuizMode;
+      applyPrefs();
+      updateQuizModeButtons();
+    });
+
+    function updateQuizModeButtons() {
+      $('modeW2D').classList.toggle('primary', quizMode === 'w2d');
+      $('modeD2W').classList.toggle('primary', quizMode === 'd2w');
+    }
+
+    $('modeW2D').addEventListener('click', () => { quizMode = 'w2d'; updateQuizModeButtons(); startQuiz(); });
+    $('modeD2W').addEventListener('click', () => { quizMode = 'd2w'; updateQuizModeButtons(); startQuiz(); });
+
+    // Dictionary events
+    $('listenInputBtn').addEventListener('click', () => speakWord($('wordInput').value.trim(), lastAudioUrl));
+    $('lookupBtn').addEventListener('click', lookupWord);
+    $('saveBtn').addEventListener('click', saveWord);
+    $('starterBtn').addEventListener('click', loadStarters);
+    $('searchInput').addEventListener('input', renderWords);
+    $('filterSelect').addEventListener('change', renderWords);
+    $('wordInput').addEventListener('keydown', e => { if (e.key === 'Enter') lookupWord(); });
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        const dictEl = $('tab-dict');
+        const quizEl = $('tab-quiz');
+        dictEl.classList.toggle('hidden', tab !== 'dict');
+        quizEl.classList.toggle('hidden', tab !== 'quiz');
+        const activePanel = tab === 'dict' ? dictEl : quizEl;
+        activePanel.classList.remove('tab-panel-anim');
+        void activePanel.offsetWidth;
+        activePanel.classList.add('tab-panel-anim');
+        if (tab === 'quiz') startQuiz();
+      });
+    });
+
+    // Backup & Data
+    $('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ words, stats }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lexicon-backup.json';
+      a.click();
+      showToast('Exported backup JSON');
+    });
+    $('importBtn').addEventListener('click', () => $('importFile').click());
+    $('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.words)) {
+            words = data.words;
+            if (data.stats) stats = data.stats;
+            saveData();
+            renderWords();
+            showToast(`Imported ${words.length} words`);
+          } else {
+            showToast('Invalid backup file.');
+          }
+        } catch {
+          showToast('Failed to read JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+    $('resetStatsBtn').addEventListener('click', () => {
+      stats = { correct: 0, total: 0, streak: 0 };
+      saveData();
+      showToast('Quiz stats reset');
+    });
+    $('clearWordsBtn').addEventListener('click', () => {
+      $('confirmClearBtn').classList.remove('hidden');
+    });
+    $('confirmClearBtn').addEventListener('click', () => {
+      words = [];
+      saveData();
+      renderWords();
+      $('confirmClearBtn').classList.add('hidden');
+      showToast('All words cleared');
+    });
+
+    // Keyboard shortcuts for Quiz & Modal
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeSettings();
+      if ($('tab-quiz').classList.contains('hidden')) return;
+      if (!currentQuestion) return;
+      if (e.key >= '1' && e.key <= '4' && !currentQuestion.answered) {
+        const idx = Number(e.key) - 1;
+        const buttons = document.querySelectorAll('.quiz-option');
+        if (buttons[idx]) buttons[idx].click();
+      } else if (e.key === 'Enter' && currentQuestion.answered) {
+        startQuiz();
+      }
+    });
+
+    // Initialize
+    applyPrefs();
+    updateQuizModeButtons();
+    updateStats();
+    renderWords();
+  </script>
+</body>
+</html>
